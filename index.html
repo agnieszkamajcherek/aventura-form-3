@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVENTURA — Your dream journey starts here</title>
+
+<style>
+  :root {
+    --navy:    #05196E;
+    --gold:    #D8B787;
+    --gold-d:  #B89A6A;
+    --black:   #0A0A0A;
+    --cream:   #F5F0E8;
+    --grey:    #8A8A8A;
+    --white:   #FFFFFF;
+    --navy-5:  rgba(5,25,110,0.05);
+    --navy-10: rgba(5,25,110,0.10);
+    --gold-20: rgba(216,183,135,0.20);
+    --gold-40: rgba(216,183,135,0.40);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--black);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SUBTLE PATTERN BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 5% 10%, rgba(5,25,110,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 70% at 95% 90%, rgba(216,183,135,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── PROGRESS BAR — gold ── */
+  .progress-track {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: transparent;
+    z-index: 100;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+    box-shadow: 0 0 8px rgba(216,183,135,0.6);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 0;
+    z-index: 50;
+    background: var(--navy);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+  }
+  .logo {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .logo span {
+    color: var(--gold);
+    margin-right: 6px;
+  }
+  .step-counter {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── GOLD ACCENT LINE ── */
+  .header-gold {
+    position: fixed;
+    top: 56px; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    z-index: 50;
+    opacity: 0.6;
+  }
+
+  /* ── MAIN WRAPPER ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 24px 80px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: 2px;
+    width: 100%;
+    max-width: 580px;
+    padding: 56px 52px;
+    box-shadow:
+      0 2px 6px rgba(5,25,110,0.06),
+      0 12px 40px rgba(5,25,110,0.10),
+      0 0 0 1px rgba(216,183,135,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Gold top accent */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--navy) 0%, var(--gold) 50%, var(--navy) 100%);
+  }
+
+  /* Watermark AV monogram */
+  .card::after {
+    content: 'AV';
+    position: absolute;
+    bottom: -20px; right: -10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 9rem;
+    font-weight: 700;
+    color: var(--navy);
+    opacity: 0.025;
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+  }
+
+  /* ── STEPS ── */
+  .step { display: none; }
+  .step.active {
+    display: block;
+    animation: fadeUp 0.4s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── STEP LABEL ── */
+  .step-eyebrow {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--gold-d);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  /* ── QUESTION ── */
+  .step-question {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.85rem;
+    line-height: 1.25;
+    color: var(--navy);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .step-sub {
+    font-size: 0.85rem;
+    color: var(--grey);
+    line-height: 1.65;
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+
+  /* ── INPUTS ── */
+  .field {
+    margin-bottom: 20px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid rgba(5,25,110,0.15);
+    border-radius: 1px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--black);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--navy);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(5,25,110,0.08);
+  }
+  .field input::placeholder,
+  .field textarea::placeholder { color: #C0BAB0; }
+  .field textarea { resize: none; height: 110px; line-height: 1.65; }
+  .field-error {
+    font-size: 0.74rem;
+    color: #C0392B;
+    margin-top: 5px;
+    display: none;
+    font-weight: 500;
+  }
+  .field-error.show { display: block; }
+
+  /* ── CHOICE GRID ── */
+  .choices {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .choices.cols-2 { grid-template-columns: 1fr 1fr; }
+  .choices.cols-1 { grid-template-columns: 1fr; }
+
+  .choice {
+    border: 1px solid rgba(5,25,110,0.12);
+    border-radius: 1px;
+    padding: 14px 16px;
+    cursor: pointer;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.18s ease;
+    user-select: none;
+    position: relative;
+  }
+  .choice:hover {
+    border-color: var(--gold);
+    background: var(--white);
+    box-shadow: 0 2px 12px rgba(216,183,135,0.2);
+  }
+  .choice.selected {
+    border-color: var(--navy);
+    background: var(--white);
+    box-shadow: 0 0 0 2px var(--navy), 0 4px 16px rgba(5,25,110,0.1);
+  }
+  .choice.selected .choice-dot {
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+  .choice.selected .choice-dot::after {
+    opacity: 1;
+  }
+  .choice-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(5,25,110,0.25);
+    background: var(--white);
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .choice-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--white);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  /* multi-select: square */
+  .choice.multi .choice-dot {
+    border-radius: 3px;
+  }
+  .choice.multi.selected .choice-dot::after {
+    content: '✓';
+    background: transparent;
+    color: var(--white);
+    font-size: 0.65rem;
+    font-weight: 800;
+    opacity: 1;
+  }
+  .choice-body { flex: 1; min-width: 0; }
+  .choice-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--black);
+    line-height: 1.3;
+  }
+  .choice-desc {
+    font-size: 0.76rem;
+    color: var(--grey);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  .choice-icon {
+    font-size: 1.1rem;
+    opacity: 0.75;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .btn-next {
+    flex: 1;
+    padding: 15px 32px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 1px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-next::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+    transform-origin: left;
+  }
+  .btn-next:hover {
+    background: #0a2580;
+    box-shadow: 0 6px 24px rgba(5,25,110,0.3);
+    transform: translateY(-1px);
+  }
+  .btn-next:hover::after { transform: scaleX(1); }
+  .btn-next:active { transform: translateY(0); }
+  .btn-back {
+    padding: 15px 20px;
+    background: transparent;
+    color: var(--grey);
+    border: 1px solid rgba(5,25,110,0.12);
+    border-radius: 1px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.06em;
+  }
+  .btn-back:hover {
+    border-color: var(--navy);
+    color: var(--navy);
+    background: var(--cream);
+  }
+
+  /* ── THANK YOU SCREEN ── */
+  #step-done { text-align: center; }
+  .done-monogram {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) 0.1s both;
+  }
+  .done-monogram span {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.4); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .done-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 2rem;
+    color: var(--navy);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .done-sub {
+    font-size: 0.9rem;
+    color: var(--grey);
+    line-height: 1.75;
+    margin-bottom: 36px;
+    font-weight: 400;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── SUMMARY ── */
+  .summary {
+    background: var(--cream);
+    border: 1px solid rgba(216,183,135,0.4);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .summary-row {
+    display: flex;
+    padding: 11px 18px;
+    border-bottom: 1px solid rgba(216,183,135,0.2);
+    gap: 12px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-key {
+    font-size: 0.68rem;
+    color: var(--grey);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    min-width: 100px;
+    padding-top: 2px;
+  }
+  .summary-val {
+    font-size: 0.87rem;
+    color: var(--black);
+    font-weight: 500;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  /* ── COPY BUTTON ── */
+  .btn-copy {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--navy);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 1px;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .btn-copy:hover { background: var(--cream); }
+  .copy-ok {
+    font-size: 0.75rem;
+    color: var(--gold-d);
+    text-align: center;
+    margin-top: 8px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .copy-ok.show { opacity: 1; }
+
+  .gold-rule {
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin: 0 auto 28px;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 540px) {
+    .card { padding: 36px 22px; }
+    .step-question { font-size: 1.5rem; }
+    .choices.cols-2 { grid-template-columns: 1fr; }
+    .header { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+<div class="header">
+  <div class="logo"><span>✦</span>AVENTURA</div>
+  <div class="step-counter" id="stepCounter">Step 1 of 8</div>
+</div>
+<div class="header-gold"></div>
+
+<div class="wrapper">
+  <div class="card">
+
+    <!-- STEP 1 — Imię -->
+    <div class="step active" id="step-1">
+      <div class="step-eyebrow">Step 1 of 8</div>
+      <div class="step-question">What's your name?</div>
+      <div class="step-sub">Every great journey starts with getting to know you. Let's begin.</div>
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" id="name" placeholder="e.g. Anna Kowalska" autocomplete="name" />
+        <div class="field-error" id="err-name">Please enter your name.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-next" onclick="next(1)">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 — Kontakt -->
+    <div class="step" id="step-2">
+      <div class="step-eyebrow">Step 2 of 8</div>
+      <div class="step-question">How can we reach you?</div>
+      <div class="step-sub">Phone for a quick message. Email for your personalised offer. Nothing more.</div>
+      <div class="field">
+        <label>Phone number (WhatsApp)</label>
+        <input type="tel" id="phone" placeholder="+48 600 000 000" autocomplete="tel" />
+        <div class="field-error" id="err-phone">Please enter your phone number.</div>
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="email" placeholder="your@email.com" autocomplete="email" />
+        <div class="field-error" id="err-email">Please enter a valid email address.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="back(2)">←</button>
+        <button class="btn-next" onclick="next(2)">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 — Kierunek -->
+    <div class="step" id="step-3">
+      <div class="step-eyebrow">Step 3 of 8</div>
+      <div class="step-question">Where would you like to go?</div>
+      <div class="step-sub">A dream destination or a specific place — both are a perfect starting point.</div>
+      <div class="choices cols-2" id="dest-choices">
+        <div class="choice" onclick="selectChoice('dest','Ski Alps 2026/2027',this)" data-val="Ski Alps 2026/2027">
+          <div class="choice-icon">⛷️</div>
+          <div class="choice-body"><div class="choice-label">Ski Alps</div><div class="choice-desc">2026 / 2027 season</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dest','Greece — Catamaran',this)" data-val="Greece — Catamaran">
+          <div class="choice-icon">⛵</div>
+          <div class="choice-body"><div class="choice-label">Greece — Catamaran</div><div class="choice-desc">island hopping</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dest','Sicily',this)" data-val="Sicily">
+          <div class="choice-icon">🇮🇹</div>
+          <div class="choice-body"><div class="choice-label">Sicily</div><div class="choice-desc">Italy</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dest','April 2026',this)" data-val="April 2026">
+          <div class="choice-icon">✨</div>
+          <div class="choice-body"><div class="choice-label">April 2026</div><div class="choice-desc">open to suggestions</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dest','Somewhere else',this)" data-val="Somewhere else">
+          <div class="choice-icon">✈️</div>
+          <div class="choice-body"><div class="choice-label">Somewhere else</div><div class="choice-desc">I'll tell you exactly</div></div>
+          <div class="choice-dot"></div>
+        </div>
+            <div class="field" id="dest-other-wrap" style="display:none">
+        <label>Enter your destination</label>
+        <input type="text" id="dest-other" placeholder="e.g. Portugal, Mauritania, The Alps..." />
+      </div>
+      <div class="field-error" id="err-dest">Please select a destination.</div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="back(3)">←</button>
+        <button class="btn-next" onclick="next(3)">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 — Termin -->
+    <div class="step" id="step-4">
+      <div class="step-eyebrow">Step 4 of 8</div>
+      <div class="step-question">When are you planning to travel?</div>
+      <div class="step-sub">Specific dates, a month or a season — whatever you have in mind.</div>
+      <div class="choices cols-2" id="dates-choices">
+        <div class="choice" onclick="selectChoice('dates','April 2026',this)" data-val="April 2026">
+          <div class="choice-body"><div class="choice-label">April 2026</div><div class="choice-desc">spring escape</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dates','June – August 2026',this)" data-val="June – August 2026">
+          <div class="choice-body"><div class="choice-label">June – August 2026</div><div class="choice-desc">summer 2026</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dates','September – October 2026',this)" data-val="September – October 2026">
+          <div class="choice-body"><div class="choice-label">September – October 2026</div><div class="choice-desc">autumn 2026</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dates','Ski season 2026/2027',this)" data-val="Ski season 2026/2027">
+          <div class="choice-body"><div class="choice-label">Ski season 2026/2027</div><div class="choice-desc">December – March</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dates','I have specific dates',this)" data-val="I have specific dates">
+          <div class="choice-body"><div class="choice-label">Specific dates</div><div class="choice-desc">I know exactly when</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('dates','Not sure yet',this)" data-val="Not sure yet">
+          <div class="choice-body"><div class="choice-label">Not sure yet</div><div class="choice-desc">just exploring for now</div></div>
+          <div class="choice-dot"></div>
+        </div>
+      </div>
+      <div class="field" id="dates-other-wrap" style="display:none">
+        <label>Enter your dates</label>
+        <input type="text" id="dates-other" placeholder="e.g. 10–20 June 2025" />
+      </div>
+      <div class="field-error" id="err-dates">Please select a travel period.</div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="back(4)">←</button>
+        <button class="btn-next" onclick="next(4)">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 5 — Skład -->
+    <div class="step" id="step-5">
+      <div class="step-eyebrow">Step 5 of 8</div>
+      <div class="step-question">Who are you travelling with?</div>
+      <div class="step-sub">This helps us select the right hotel, rooms, and character of your trip.</div>
+      <div class="choices cols-2" id="who-choices">
+        <div class="choice" onclick="selectChoice('who','Couple',this)" data-val="Couple">
+          <div class="choice-body"><div class="choice-label">Couple</div><div class="choice-desc">2 people</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('who','Solo',this)" data-val="Solo">
+          <div class="choice-body"><div class="choice-label">Solo</div><div class="choice-desc">1 person</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('who','Family with children',this)" data-val="Family with children">
+          <div class="choice-body"><div class="choice-label">Family with children</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('who','Friends / Group',this)" data-val="Friends / Group">
+          <div class="choice-body"><div class="choice-label">Friends / Group</div></div>
+          <div class="choice-dot"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Total number of guests</label>
+        <input type="number" id="pax" placeholder="e.g. 2" min="1" max="200" style="max-width:130px" />
+        <div class="field-error" id="err-pax">Please enter the number of guests.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="back(5)">←</button>
+        <button class="btn-next" onclick="next(5)">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 6 — Budżet -->
+    <div class="step" id="step-6">
+      <div class="step-eyebrow">Step 6 of 8</div>
+      <div class="step-question">What is your budget per person?</div>
+      <div class="step-sub">Being honest here allows me to select a hotel that will truly delight you — not just one that vaguely fits.</div>
+      <div class="choices cols-1" id="budget-choices">
+        <div class="choice" onclick="selectChoice('budget','up to €2,000 / person',this)" data-val="up to €2,000 / person">
+          <div class="choice-body"><div class="choice-label">up to €2,000 / person</div><div class="choice-desc">great experience, smart value</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('budget','€2,000 – €4,000 / person',this)" data-val="€2,000 – €4,000 / person">
+          <div class="choice-body"><div class="choice-label">€2,000 – €4,000 / person</div><div class="choice-desc">comfort, quality hotels, good locations</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('budget','€4,000 – €8,000 / person',this)" data-val="€4,000 – €8,000 / person">
+          <div class="choice-body"><div class="choice-label">€4,000 – €8,000 / person</div><div class="choice-desc">premium — curated hotels, private transfers</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice" onclick="selectChoice('budget','above €8,000 / person',this)" data-val="above €8,000 / person">
+          <div class="choice-body"><div class="choice-label">above €8,000 / person</div><div class="choice-desc">luxury — finest hotels, full concierge, no compromises</div></div>
+          <div class="choice-dot"></div>
+        </div>
+      </div>
+      <div class="field-error" id="err-budget">Please select a budget range.</div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="back(6)">←</button>
+        <button class="btn-next" onclick="next(6)">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 7 — Styl -->
+    <div class="step" id="step-7">
+      <div class="step-eyebrow">Step 7 of 8</div>
+      <div class="step-question">How do you like to travel?</div>
+      <div class="step-sub">You can select more than one answer.</div>
+      <div class="choices cols-2" id="style-choices">
+        <div class="choice multi" onclick="toggleMulti('style',this,'Relaxation & beach')" data-val="Relaxation & beach">
+          <div class="choice-body"><div class="choice-label">Relaxation & beach</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice multi" onclick="toggleMulti('style',this,'Active & adventure')" data-val="Active & adventure">
+          <div class="choice-body"><div class="choice-label">Active</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice multi" onclick="toggleMulti('style',this,'Culture & art')" data-val="Culture & art">
+          <div class="choice-body"><div class="choice-label">Culture & art</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice multi" onclick="toggleMulti('style',this,'Gastronomy & wine')" data-val="Gastronomy & wine">
+          <div class="choice-body"><div class="choice-label">Gastronomy</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice multi" onclick="toggleMulti('style',this,'Wellness & spa')" data-val="Wellness & spa">
+          <div class="choice-body"><div class="choice-label">Wellness / Spa</div></div>
+          <div class="choice-dot"></div>
+        </div>
+        <div class="choice multi" onclick="toggleMulti('style',this,'Nature & photography')" data-val="Nature & photography">
+          <div class="choice-body"><div class="choice-label">Nature / Photo</div></div>
+          <div class="choice-dot"></div>
+        </div>
+      </div>
+      <div class="field-error" id="err-style">Please select at least one travel style.</div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="back(7)">←</button>
+        <button class="btn-next" onclick="next(7)">Continue</button>
+      </div>
+    </div>
+
+    <!-- STEP 8 — Uwagi -->
+    <div class="step" id="step-8">
+      <div class="step-eyebrow">Step 8 of 8</div>
+      <div class="step-question">Anything else?</div>
+      <div class="step-sub">A special request, an occasion, something you absolutely want or want to avoid. Every detail helps create an offer tailored exactly to you.</div>
+      <div class="field">
+        <label>Your notes (optional)</label>
+        <textarea id="notes" placeholder="e.g. It's our 10th wedding anniversary. I dream of a sunset view. I'm allergic to nuts. My partner doesn't swim..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="back(8)">←</button>
+        <button class="btn-next" onclick="submit()" style="letter-spacing:0.16em">Send your enquiry</button>
+      </div>
+    </div>
+
+    <!-- DONE -->
+    <div class="step" id="step-done">
+      <div class="done-monogram"><span>AV</span></div>
+      <div class="gold-rule"></div>
+      <div class="done-title">Thank you, <span id="done-name"></span>.</div>
+      <div class="done-sub">
+        Your enquiry has been received.<br>
+        Odezwę się do Ciebie w ciągu <strong>24 godzin</strong> z&nbsp;ofertą przygotowaną specjalnie dla Ciebie.<br><br>
+        Sprawdź skrzynkę:<br><strong id="done-email" style="color:var(--navy)"></strong>
+      </div>
+      <div class="summary" id="summary-box"></div>
+      <button class="btn-copy" onclick="copyData()">Copy enquiry details</button>
+      <div class="copy-ok" id="copy-ok">✓ Copied to clipboard</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const TOTAL = 8;
+let step = 1;
+const data = { name:'', phone:'', email:'', dest:'', dates:'', who:'', pax:'', budget:'', style:[], notes:'' };
+const multi = { style: [] };
+
+function setProgress(n) {
+  var pct = Math.min(((n-1)/TOTAL)*100, 100);
+  document.getElementById('progress').style.width = pct + '%';
+  document.getElementById('stepCounter').textContent = n > TOTAL ? 'Done' : ('Step ' + n + ' of ' + TOTAL);
+}
+
+function show(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  var id = n > TOTAL ? 'step-done' : 'step-' + n;
+  document.getElementById(id).classList.add('active');
+  setProgress(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectChoice(key, val, el) {
+  document.querySelectorAll('#' + key + '-choices .choice').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  data[key] = val;
+  if (key === 'dest') document.getElementById('dest-other-wrap').style.display = val === 'Inne' ? 'block' : 'none';
+  if (key === 'dates') document.getElementById('dates-other-wrap').style.display = val === 'I have specific dates' ? 'block' : 'none';
+  var err = document.getElementById('err-' + key);
+  if (err) err.classList.remove('show');
+}
+
+function toggleMulti(key, el, val) {
+  el.classList.toggle('selected');
+  var idx = multi[key].indexOf(val);
+  if (idx === -1) multi[key].push(val); else multi[key].splice(idx,1);
+  data[key] = multi[key];
+  if (multi[key].length > 0) document.getElementById('err-' + key).classList.remove('show');
+}
+
+function err(id) { document.getElementById(id).classList.add('show'); }
+function ok(id)  { document.getElementById(id).classList.remove('show'); }
+
+function next(n) {
+  if (n===1) {
+    data.name = document.getElementById('name').value.trim();
+    if (!data.name) { err('err-name'); return; } ok('err-name');
+  }
+  if (n===2) {
+    data.phone = document.getElementById('phone').value.trim();
+    data.email = document.getElementById('email').value.trim();
+    var valid = true;
+    if (!data.phone) { err('err-phone'); valid=false; } else ok('err-phone');
+    if (!data.email || !data.email.includes('@')) { err('err-email'); valid=false; } else ok('err-email');
+    if (!valid) return;
+  }
+  if (n===3) {
+    if (data.dest==='Inne') { var v=document.getElementById('dest-other').value.trim(); data.dest=v||'Inne'; }
+    if (!data.dest) { err('err-dest'); return; } ok('err-dest');
+  }
+  if (n===4) {
+    if (data.dates==='I have specific dates') { var v=document.getElementById('dates-other').value.trim(); data.dates=v||data.dates; }
+    if (!data.dates) { err('err-dates'); return; } ok('err-dates');
+  }
+  if (n===5) {
+    data.pax = document.getElementById('pax').value.trim();
+    if (!data.pax) { err('err-pax'); return; } ok('err-pax');
+  }
+  if (n===6) {
+    if (!data.budget) { err('err-budget'); return; } ok('err-budget');
+  }
+  if (n===7) {
+    data.style = multi['style'];
+    if (!data.style.length) { err('err-style'); return; } ok('err-style');
+  }
+  step = n+1; show(step);
+}
+
+function back(n) { step=n-1; show(step); }
+
+// ── MAKE WEBHOOK ─────────────────────────────────────────────────────────
+// Paste your Make webhook URL below (from your scenario's Webhook trigger)
+var MAKE_WEBHOOK = 'https://hook.eu2.make.com/oh16vj588ctali6obobx8phty5cccewq';
+
+function submit() {
+  data.notes = document.getElementById('notes').value.trim();
+
+  // Show done screen immediately — don't make user wait
+  buildSummary();
+  document.getElementById('done-name').textContent = data.name.split(' ')[0];
+  document.getElementById('done-email').textContent = data.email;
+  step = TOTAL+1; show(step);
+
+  // Send to Make in background
+  sendToMake();
+}
+
+function sendToMake() {
+  if (!MAKE_WEBHOOK || MAKE_WEBHOOK === 'YOUR_MAKE_WEBHOOK_URL_HERE') {
+    console.warn('AVENTURA: Make webhook URL not set. Add your webhook URL to the MAKE_WEBHOOK variable.');
+    return;
+  }
+
+  var payload = {
+    timestamp:   new Date().toISOString(),
+    source:      'AVENTURA Enquiry Form (EN)',
+    name:        data.name,
+    phone:       data.phone,
+    email:       data.email,
+    destination: data.dest,
+    dates:       data.dates,
+    group_type:  data.who,
+    pax:         data.pax,
+    budget:      data.budget,
+    style:       Array.isArray(data.style) ? data.style.join(', ') : data.style,
+    notes:       data.notes || '',
+    funnel:      'IG',
+    status:      'New Lead'
+  };
+
+  fetch(MAKE_WEBHOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) {
+    if (r.ok) {
+      console.log('AVENTURA: Lead sent to Make successfully.');
+    } else {
+      console.error('AVENTURA: Make webhook responded with status ' + r.status);
+    }
+  })
+  .catch(function(e) {
+    console.error('AVENTURA: Failed to send to Make:', e);
+  });
+}
+
+function buildSummary() {
+  var rows = [
+    ['Name', data.name], ['Phone', data.phone], ['Email', data.email],
+    ['Destination', data.dest], ['Dates', data.dates],
+    ['Group', data.who + (data.pax ? ' · ' + data.pax + ' guests' : '')],
+    ['Budget', data.budget],
+    ['Style', Array.isArray(data.style) ? data.style.join(', ') : data.style],
+    ['Notes', data.notes || '—'],
+  ];
+  document.getElementById('summary-box').innerHTML = rows.map(r =>
+    '<div class="summary-row"><div class="summary-key">' + r[0] + '</div><div class="summary-val">' + (r[1]||'—') + '</div></div>'
+  ).join('');
+}
+
+function copyData() {
+  var lines = [
+    '=== AVENTURA ENQUIRY ===',
+    'Name:         ' + data.name,
+    'Phone:        ' + data.phone,
+    'Email:       ' + data.email,
+    '',
+    'Destination:  ' + data.dest,
+    'Dates:        ' + data.dates,
+    'Group:        ' + data.who + ' · ' + data.pax + ' guests',
+    'Budget (EUR): ' + data.budget,
+    'Style:        ' + (Array.isArray(data.style) ? data.style.join(', ') : data.style),
+    '',
+    'Notes:        ' + (data.notes||'—'),
+    '',
+    'Data: ' + new Date().toLocaleString('pl-PL'),
+    'Source: AVENTURA enquiry form',
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(function() {
+    var fb = document.getElementById('copy-ok');
+    fb.classList.add('show');
+    setTimeout(function() { fb.classList.remove('show'); }, 2500);
+  });
+}
+
+setProgress(1);
+</script>
+</body>
+</html>
